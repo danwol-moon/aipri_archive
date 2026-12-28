@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7eff8">
 <title>아이프리 아카이브 | 파츠표 만들기</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="topbar">
@@ -16,40 +16,35 @@
   <section class="intro">
     <p class="eyebrow">MY CHARACTER PARTS</p>
     <h1>파츠표 만들기</h1>
-    <p>표의 빈칸을 누르면 해당 카테고리의 파츠를 선택할 수 있어요.</p>
+    <p>표의 빈칸을 누르면 해당 카테고리의 일본어 이미지 파츠를 선택할 수 있어요.</p>
   </section>
   <section class="workspace">
-    <div class="section-heading"><div><span class="step">01</span><h2>파츠 선택</h2></div><p>일본어 이미지와 파츠 이름을 확인하고 선택하세요.</p></div>
-    <div id="categoryTabs" class="category-tabs" aria-label="파츠 카테고리"></div>
-    <div id="partPicker" class="part-picker"><p class="loading">파츠 데이터를 불러오는 중이에요…</p></div>
-  </section>
-  <section class="workspace preview-workspace">
-    <div class="section-heading"><div><span class="step">02</span><h2>파츠표 미리보기</h2></div><p>완성된 표에는 일본어 이미지 만 표시됩니다.</p></div>
+    <div class="section-heading"><div><span class="step">01</span><h2>파츠표 생성/수정</h2></div><p>이미지 칸을 눌러 파츠를 선택하거나 변경하세요.</p></div>
     <div class="table-title-row"><label for="tableName">표 이름</label><input id="tableName" type="text" maxlength="60" placeholder="예: 미오 기본형"></div>
     <div class="table-wrap" id="tableCapture">
       <table id="combinationTable" class="combination-table" aria-label="파츠 조합표"></table>
+    </div>
+    <div id="partPickerPanel" class="part-picker-panel" hidden>
+      <div class="picker-heading"><div><span class="step">✦</span><h3 id="pickerTitle">파츠 선택</h3></div><button id="closePicker" class="icon-button" type="button" aria-label="선택창 닫기">×</button></div>
+      <p class="picker-description">일본어 이미지와 파츠 이름을 확인하고 선택하세요.</p>
+      <div id="partPicker" class="part-picker"><p class="loading">파츠 데이터를 불러오는 중이에요…</p></div>
     </div>
     <div class="table-actions">
       <button id="clearButton" class="secondary" type="button">전체 선택 해제</button>
       <span id="selectionCount">0 / 13 선택</span>
       <button id="exportButton" class="primary" type="button">이미지로 저장</button>
+      <button id="saveButton" class="primary" type="button">저장</button>
     </div>
   </section>
   <section class="workspace saved-workspace">
-    <div class="section-heading"><div><span class="step">03</span><h2>파츠표 저장</h2></div><p>저장한 표는 언제든 불러와 수정할 수 있어요.</p></div>
-    <div class="saved-controls">
-      <label class="saved-name-label" for="savedTables">저장된 파츠표</label>
-      <select id="savedTables"><option value="">저장된 표 선택</option></select>
-      <button id="loadButton" class="secondary" type="button">불러오기</button>
-      <button id="saveButton" class="primary" type="button">현재 표 저장</button>
-      <button id="deleteButton" class="danger" type="button">삭제</button>
-    </div>
+    <div class="section-heading"><div><span class="step">02</span><h2>저장된 파츠표 목록</h2></div><p>미리보기에서 선택한 파츠를 확인하고 불러와 수정할 수 있어요.</p></div>
+    <div id="savedTableList" class="saved-table-list"><p class="empty-saved">저장된 파츠표가 아직 없어요.</p></div>
     <p class="storage-note">저장 데이터는 현재 사용 중인 브라우저에 보관됩니다.</p>
   </section>
   <p id="notice" class="notice" role="status"></p>
 </main>
 <footer>아이프리 아카이브 비공식 테스트 페이지 · 일본어 이미지 전용</footer>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="combination.js?v=2"></script>
+<script src="combination.js?v=3"></script>
 </body>
 </html>
