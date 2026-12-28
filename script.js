@@ -6,7 +6,7 @@ const CONFIG={
   // Google Apps Script 웹 앱 배포 후 /exec URL을 여기에 넣으세요.
   apiUrl:"https://script.google.com/macros/s/AKfycbwqpWvfG6O4Tqw32nOXj8P126q0z1iAuD9YikB4CBKX8VqNPpsQF7lh9og6kNGLmI8U/exec"
 };
-const CATS=["얼굴 타입","보이스","스킨 컬러","앞머리","뒷머리","헤어 컬러","아이 컬러","매쉬 타입","매쉬 컬러","헤어 데코","메이크업","원 포인트","브레스","팩트"];
+const CATS=["얼굴 타입","보이스","스킨 컬러","앞머리","뒷머리","헤어 컬러","아이 컬러","매쉬 타입","매쉬 컬러","헤어 데코","메이크업","원 포인트","브레스/팩트"];
 const DATA={parts:CATS.map((category,i)=>({id:"P"+String(i+1).padStart(3,"0"),category,name:["오토메","이키이키","스킨 컬러 샘플","드리밍 뱅","키ュ티 트윈","문 블루","프리티 마린","그라데","라벤더","스타 데코","문라이트 메이크업","오버핏 안경","미오 모델","프린세스 팩트"][i],image:"",krImage:"",jpImage:"",description:"샘플 데이터입니다. 실제 파츠 정보로 바꿔주세요.",tags:[category],owned:i%3!==1,krReleased:i!==7&&i!==12})),songs:[
 {id:"S001",category:"1인곡",name:"Moonlight Dream",image:"",description:"1인곡 샘플",tags:["솔로"]},
 {id:"S002",category:"2인곡",name:"Twinkle Pair",image:"",description:"2인곡 샘플",tags:["듀엣"]},
@@ -21,6 +21,84 @@ let codeMode=false;
 let quickSelect=false;
 const PAGE_SECTION=(document.body?.dataset?.section==="songs"||location.pathname.includes("/aipri_archive_songs/"))?"songs":(document.body?.dataset?.section==="parts"||location.pathname.includes("/aipri_archive_parts/"))?"parts":"";
 const s={section:PAGE_SECTION||"home",cat:"전체",status:"all",search:"",categoriesOpen:true,data:{parts:[],songs:[]}};
+const REQUIRED_BUILD_CATS=["얼굴 타입","보이스","스킨 컬러","앞머리","뒷머리","헤어 컬러","아이 컬러","매쉬 타입","브레스/팩트"];
+const OPTIONAL_BUILD_CATS=["매쉬 컬러","헤어 데코","메이크업","원 포인트"];
+const BUILD_CATS=[...REQUIRED_BUILD_CATS,...OPTIONAL_BUILD_CATS];
+let characterBuilds=[];
+let selectedBuildId="";
+let draftBuildParts={};
+function buildStorageKey(){return "aipri_archive_character_builds_v1:"+(activeCode?"code:"+activeCode:"guest")}
+function readCharacterBuilds(){
+ try{const value=JSON.parse(localStorage.getItem(buildStorageKey())||"[]");return Array.isArray(value)?value:[]}catch(e){return []}
+}
+function writeCharacterBuilds(){
+ try{localStorage.setItem(buildStorageKey(),JSON.stringify(characterBuilds));return true}catch(e){showToast("저장 공간을 사용할 수 없어 조합을 저장하지 못했습니다.");return false}
+}
+function renderCharacterBuilder(){
+ const root=document.getElementById("characterBuilder");
+ if(!root)return;
+ characterBuilds=readCharacterBuilds();
+ const savedOptions=characterBuilds.map(b=>`<option value="${esc(b.id)}" ${b.id===selectedBuildId?"selected":""}>${esc(b.name||"이름 없는 조합")}</option>`).join("");
+ const groups=[...REQUIRED_BUILD_CATS,...OPTIONAL_BUILD_CATS].map(category=>{
+   const available=s.data.parts.filter(i=>normalizeCategory(i.category)===category&&getOwned(i));
+   const chosen=String(draftBuildParts[category]||"");
+   const validChosen=available.some(i=>i.id===chosen)?chosen:"";
+   if(chosen&&!validChosen)delete draftBuildParts[category];
+   const options=available.map(i=>`<option value="${esc(i.id)}" ${i.id===validChosen?"selected":""}>${esc(i.name)}</option>`).join("");
+   const required=REQUIRED_BUILD_CATS.includes(category);
+   return `<label class="buildPartField"><span>${esc(category)} ${required?'<b class="requiredMark">필수</b>':'<small>선택</small>'}</span><select data-build-category="${esc(category)}" onchange="setBuildPart(this.dataset.buildCategory,this.value)"><option value=""> ${required?"파츠를 선택해주세요":"선택 안 함"} </option>${options}</select><small class="buildAvailable">${available.length?available.length+"개 보유":"보유 파츠 없음"}</small></label>`;
+ }).join("");
+ root.innerHTML=`<div class="builderTop"><div><p class="eyebrow">MY CHARACTER BUILDER</p><h2>마이캐릭터 조합표</h2><p class="builderHint">보유 체크된 파츠만 선택할 수 있어요. 필수 9개 카테고리는 모두 채워야 저장할 수 있습니다.</p></div></div><div class="buildSaveRow"><label class="buildNameField"><span>조합 이름</span><input id="buildName" type="text" maxlength="40" placeholder="예: 미오 기본형" value="${esc(document.getElementById("buildName")?.value||"")}"></label><label class="buildLoadField"><span>저장된 조합</span><select id="savedBuildSelect" onchange="selectedBuildId=this.value"><option value="">저장된 조합 선택</option>${savedOptions}</select></label><div class="buildButtons"><button type="button" onclick="startNewBuild()">새 조합</button><button type="button" class="primaryBuildButton" onclick="saveCharacterBuild()">저장</button><button type="button" onclick="loadCharacterBuild()">불러오기</button><button type="button" class="deleteBuildButton" onclick="deleteCharacterBuild()">삭제</button></div></div><div class="buildCategoryGrid">${groups}</div><p class="buildFootnote">조합 저장 데이터는 현재 사용 중인 브라우저에 저장됩니다. 다른 기기와 자동 동기화되지는 않습니다.</p>`;
+ const saved=document.getElementById("savedBuildSelect");if(saved)saved.value=selectedBuildId;
+}
+function setBuildPart(category,id){
+ if(!BUILD_CATS.includes(category))return;
+ if(!id){delete draftBuildParts[category];return}
+ const item=s.data.parts.find(i=>i.id===id&&normalizeCategory(i.category)===category&&getOwned(i));
+ if(!item){showToast("보유 중인 파츠만 선택할 수 있습니다.");renderCharacterBuilder();return}
+ draftBuildParts[category]=id;
+}
+function startNewBuild(){
+ selectedBuildId="";
+ draftBuildParts={};
+ const name=document.getElementById("buildName");if(name)name.value="";
+ renderCharacterBuilder();
+}
+function saveCharacterBuild(){
+ const missing=REQUIRED_BUILD_CATS.filter(category=>{
+   const id=draftBuildParts[category];
+   return !id||!s.data.parts.some(i=>i.id===id&&normalizeCategory(i.category)===category&&getOwned(i));
+ });
+ if(missing.length){showToast("필수 파츠를 선택해주세요: "+missing.join(", "));return}
+ const name=String(document.getElementById("buildName")?.value||"").trim();
+ if(!name){showToast("조합 이름을 입력해주세요.");document.getElementById("buildName")?.focus();return}
+ characterBuilds=readCharacterBuilds();
+ const existing=characterBuilds.find(b=>b.id===selectedBuildId);
+ const record={id:existing?existing.id:"build-"+Date.now(),name,parts:{...draftBuildParts},updatedAt:new Date().toISOString()};
+ if(existing)Object.assign(existing,record);else characterBuilds.push(record);
+ selectedBuildId=record.id;
+ if(writeCharacterBuilds()){showToast("마이캐릭터 조합을 저장했습니다.");renderCharacterBuilder()}
+}
+function loadCharacterBuild(){
+ const id=document.getElementById("savedBuildSelect")?.value||selectedBuildId;
+ const record=readCharacterBuilds().find(b=>b.id===id);
+ if(!record){showToast("불러올 조합을 선택해주세요.");return}
+ selectedBuildId=record.id;
+ draftBuildParts={...(record.parts||{})};
+ const name=document.getElementById("buildName");if(name)name.value=record.name||"";
+ renderCharacterBuilder();
+ const missing=REQUIRED_BUILD_CATS.filter(category=>!s.data.parts.some(i=>i.id===draftBuildParts[category]&&normalizeCategory(i.category)===category&&getOwned(i)));
+ if(missing.length)showToast("일부 필수 파츠가 현재 보유 목록에 없어 선택이 비어 있습니다: "+missing.join(", "));
+ else showToast("저장된 마이캐릭터 조합을 불러왔습니다.");
+}
+function deleteCharacterBuild(){
+ const id=document.getElementById("savedBuildSelect")?.value||selectedBuildId;
+ if(!id){showToast("삭제할 조합을 선택해주세요.");return}
+ characterBuilds=readCharacterBuilds().filter(b=>b.id!==id);
+ if(!writeCharacterBuilds())return;
+ if(selectedBuildId===id)startNewBuild();else renderCharacterBuilder();
+ showToast("선택한 조합을 삭제했습니다.");
+}
 try{ownedMap=JSON.parse(sessionStorage.getItem(OWNED_KEY)||"{}")}catch(e){ownedMap={}};
 
 function isHairMeshPart(i){
@@ -221,7 +299,7 @@ function ensureQuickSelectButton(){
  const b=document.createElement("button"); b.id="quickSelectButton"; b.className="quickSelectButton"; b.type="button"; b.textContent="» 빠른 선택 «"; b.onclick=toggleQuickSelect; b.title="파츠 이미지나 이름을 눌러 보유/미보유를 바로 전환합니다."; bar.appendChild(b);
 }
 
-function render(){let a=items(),g=document.getElementById("grid");g.innerHTML="";document.getElementById("count").textContent=a.length;document.getElementById("result").textContent=s.section==="parts"?`${s.cat==="전체"?"전체 파츠":s.cat} · ${a.length}개`:`${s.cat} · ${a.length}곡`;document.getElementById("sectionHeading").textContent=s.section==="parts"?(s.cat==="전체"?"전체 파츠":s.cat):(s.cat==="전체"?"전체 악곡":s.cat);document.getElementById("empty").classList.toggle("hidden",a.length>0);a.forEach(i=>{let c=document.createElement("article");c.className="card";const isOwned=s.section==="parts"&&getOwned(i);const imageSrc=imageUrlForItem(i)||placeholder(i);const displayCategory=s.section==="songs"?normalizeSongCategory(i.category):i.category;c.innerHTML=`<div class="cardImg ${isOwned?"owned-bg":"unowned-bg"}"><img src="${esc(imageSrc)}" alt="${esc(i.name)}" loading="lazy" decoding="async"></div><div class="cardBody"><div class="cardCat">${esc(displayCategory)}</div><div class="cardTitle">${esc(i.name)}</div><div class="statusRow">${status(i)}</div><div>${cleanTags(i.tags).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>${ownershipControl(i)}</div>`;const cardImg=c.querySelector(".cardImg img");if(cardImg&&imageSrc&&!imageSrc.startsWith("data:")){cardImg.addEventListener("error",()=>{if(cardImg.dataset.retried!=="1"){cardImg.dataset.retried="1";cardImg.src=imageSrc+(imageSrc.includes("?")?"&":"?")+"retry="+Date.now()}else{cardImg.src=placeholder(i)}},{once:false});}c.onclick=()=>{if(s.section==="parts"&&quickSelect) toggleOwned(i.id,!getOwned(i)); else openModal(i)};g.appendChild(c)})}
+function render(){let a=items(),g=document.getElementById("grid");g.innerHTML="";document.getElementById("count").textContent=a.length;document.getElementById("result").textContent=s.section==="parts"?`${s.cat==="전체"?"전체 파츠":s.cat} · ${a.length}개`:`${s.cat} · ${a.length}곡`;document.getElementById("sectionHeading").textContent=s.section==="parts"?(s.cat==="전체"?"전체 파츠":s.cat):(s.cat==="전체"?"전체 악곡":s.cat);document.getElementById("empty").classList.toggle("hidden",a.length>0);a.forEach(i=>{let c=document.createElement("article");c.className="card";const isOwned=s.section==="parts"&&getOwned(i);const imageSrc=imageUrlForItem(i)||placeholder(i);const displayCategory=s.section==="songs"?normalizeSongCategory(i.category):i.category;c.innerHTML=`<div class="cardImg ${isOwned?"owned-bg":"unowned-bg"}"><img src="${esc(imageSrc)}" alt="${esc(i.name)}" loading="lazy" decoding="async"></div><div class="cardBody"><div class="cardCat">${esc(displayCategory)}</div><div class="cardTitle">${esc(i.name)}</div><div class="statusRow">${status(i)}</div><div>${cleanTags(i.tags).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>${ownershipControl(i)}</div>`;const cardImg=c.querySelector(".cardImg img");if(cardImg&&imageSrc&&!imageSrc.startsWith("data:")){cardImg.addEventListener("error",()=>{if(cardImg.dataset.retried!=="1"){cardImg.dataset.retried="1";cardImg.src=imageSrc+(imageSrc.includes("?")?"&":"?")+"retry="+Date.now()}else{cardImg.src=placeholder(i)}},{once:false});}c.onclick=()=>{if(s.section==="parts"&&quickSelect) toggleOwned(i.id,!getOwned(i)); else openModal(i)};g.appendChild(c)});renderCharacterBuilder()}
 function openModal(i){
  const gallery=document.getElementById("modalGallery");
  if(s.section==="parts"){
@@ -370,7 +448,11 @@ function normalizeCategory(value){
    "헤어/매쉬 컬러":"헤어/매쉬 컬러",
    "헤어 & 매쉬 컬러":"헤어/매쉬 컬러",
    "헤어·매쉬 컬러":"헤어/매쉬 컬러",
-   "헤어·메쉬 컬러":"헤어/매쉬 컬러"
+   "헤어·메쉬 컬러":"헤어/매쉬 컬러",
+   "브레스":"브레스/팩트",
+   "팩트":"브레스/팩트",
+   "브레스 / 팩트":"브레스/팩트",
+   "브레스 및 팩트":"브레스/팩트"
  };
  return map[v]||v;
 }
