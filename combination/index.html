@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7eff8">
+<title>아이프리 아카이브 | 파츠 조합표</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../"><span class="brand-mark">✦</span><span><b>AIPRI ARCHIVE</b><small>PARTS COMBINATION</small></span></a>
+  <span class="test-label">TEST SITE</span>
+</header>
+<main>
+  <section class="intro">
+    <p class="eyebrow">MY CHARACTER PARTS</p>
+    <h1>파츠 조합표 만들기</h1>
+    <p>카테고리에서 파츠를 선택하면 아래 표에 이미지가 배치됩니다.</p>
+  </section>
+  <section class="workspace">
+    <div class="section-heading"><div><span class="step">01</span><h2>파츠 선택</h2></div><p>선택 영역에는 일본어 이미지와 파츠 이름이 함께 표시됩니다.</p></div>
+    <div id="categoryTabs" class="category-tabs" aria-label="파츠 카테고리"></div>
+    <div id="partPicker" class="part-picker"><p class="loading">파츠 데이터를 불러오는 중이에요…</p></div>
+  </section>
+  <section class="workspace preview-workspace">
+    <div class="section-heading"><div><span class="step">02</span><h2>조합표 미리보기</h2></div><p>완성 표에는 파츠 이미지 만 표시됩니다.</p></div>
+    <div class="table-wrap">
+      <table id="combinationTable" class="combination-table">
+        <tbody><tr><td class="loading-cell">파츠를 선택하면 여기에 조합표가 표시됩니다.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="table-actions"><button id="clearButton" class="secondary" type="button">전체 선택 해제</button><span id="selectionCount">0 / 11 선택</span></div>
+  </section>
+  <p id="notice" class="notice" role="status"></p>
+</main>
+<footer>아이프리 아카이브 비공식 테스트 페이지 · 일본어 이미지 전용</footer>
+<script src="combination.js?v=1"></script>
+</body>
+</html>
