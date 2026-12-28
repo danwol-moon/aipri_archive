@@ -81,14 +81,16 @@ function renderPicker(){
  }));
 }
 function renderTable(){
- const headers=CATEGORIES.map(c=>"<th>"+escapeHtml(c.label)+"</th>").join("");
- const cells=CATEGORIES.map((c,i)=>{
-  const part=parts.find(p=>p.id===selected[i]);
-  if(!part)return '<td class="empty-slot"></td>';
-  if(!part.jpImage)return '<td class="empty-slot" title="일본어 이미지 없음"></td>';
+ const topHeaders=CATEGORIES.slice(0,7).map(c=>"<th>"+escapeHtml(c.label)+"</th>").join("");
+ const bottomHeaders=CATEGORIES.slice(7).map(c=>"<th>"+escapeHtml(c.label)+"</th>").join("");
+ const cell=(index)=>{
+  const part=parts.find(p=>p.id===selected[index]);
+  if(!part||!part.jpImage)return '<td class="empty-slot"></td>';
   return '<td><img src="'+escapeAttr(part.jpImage)+'" alt="" loading="lazy" referrerpolicy="no-referrer"></td>';
- }).join("");
- $("combinationTable").innerHTML="<thead><tr>"+headers+"</tr></thead><tbody><tr>"+cells+"</tr></tbody>";
+ };
+ const topCells=CATEGORIES.slice(0,7).map((c,i)=>cell(i)).join("");
+ const bottomCells=CATEGORIES.slice(7).map((c,i)=>cell(i+7)).join("");
+ $("combinationTable").innerHTML="<thead><tr>"+topHeaders+"</tr></thead><tbody><tr>"+topCells+"</tr><tr>"+bottomHeaders+'<th colspan="3">요청 사항</th></tr><tr>'+bottomCells+'<td class="request-cell" colspan="3" contenteditable="true" aria-label="요청 사항 입력"></td></tr></tbody>';
  const count=Object.keys(selected).length;
  $("selectionCount").textContent=count+" / "+CATEGORIES.length+" 선택";
 }
