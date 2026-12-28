@@ -22,8 +22,8 @@ main{max-width:1400px;margin:auto;padding:34px 5vw 45px}.eyebrow{font-size:10px;
 @media(max-width:760px){body[data-section="songs"] .songCategoryBar{display:grid!important;grid-template-columns:repeat(4,1fr);visibility:visible!important;opacity:1!important}body[data-section="parts"] .songCategoryBar{display:none!important}.songMobileCat{min-height:40px;font-size:12px}}
 
 /* 파츠표 생성/수정 바로가기 */
-.combinationLinkWrap{grid-column:1/-1;display:flex;justify-content:center;margin-top:-28px;padding-bottom:10px}
-.combinationLink{display:inline-flex;align-items:center;justify-content:center;gap:24px;min-width:250px;padding:15px 24px;border:1px solid #e7dce5;border-radius:999px;background:#fff;color:#514653;text-decoration:none;font-size:13px;font-weight:700;box-shadow:0 8px 24px #2b22350d;transition:transform .2s,box-shadow .2s,border-color .2s}
+.combinationLinkWrap{grid-column:1/-1;display:flex;width:100%;margin:0;padding:0}
+.combinationLink{display:flex;width:100%;align-items:center;justify-content:center;gap:24px;padding:15px 24px;border:1px solid #e7dce5;border-radius:18px;background:#fff;color:#514653;text-decoration:none;font-size:13px;font-weight:700;box-shadow:0 8px 24px #2b22350d;transition:transform .2s,box-shadow .2s,border-color .2s}
 .combinationLink span{font-size:20px;line-height:1}
 .combinationLink:hover{transform:translateY(-3px);border-color:#e8c5d7;box-shadow:0 12px 30px #2b223514}
-@media(max-width:760px){.combinationLinkWrap{margin-top:-8px;padding-bottom:8px}.combinationLink{min-width:min(250px,100%);padding:13px 20px}}
+@media(max-width:760px){.combinationLink{padding:13px 20px;border-radius:16px}}
