@@ -50,7 +50,7 @@ function renderCharacterBuilder(){
    const required=REQUIRED_BUILD_CATS.includes(category);
    return `<label class="buildPartField"><span>${esc(category)} ${required?'<b class="requiredMark">필수</b>':'<small>선택</small>'}</span><select data-build-category="${esc(category)}" onchange="setBuildPart(this.dataset.buildCategory,this.value)"><option value=""> ${required?"파츠를 선택해주세요":"선택 안 함"} </option>${options}</select><small class="buildAvailable">${available.length?available.length+"개 보유":"보유 파츠 없음"}</small></label>`;
  }).join("");
- root.innerHTML=`<div class="builderTop"><div><p class="eyebrow">MY CHARACTER BUILDER</p><h2>마이캐릭터 조합표</h2><p class="builderHint">보유 체크된 파츠만 선택할 수 있어요. 필수 9개 카테고리는 모두 채워야 저장할 수 있습니다.</p></div></div><div class="buildSaveRow"><label class="buildNameField"><span>조합 이름</span><input id="buildName" type="text" maxlength="40" placeholder="예: 미오 기본형" value="${esc(document.getElementById("buildName")?.value||"")}"></label><label class="buildLoadField"><span>저장된 조합</span><select id="savedBuildSelect" onchange="selectedBuildId=this.value"><option value="">저장된 조합 선택</option>${savedOptions}</select></label><div class="buildButtons"><button type="button" onclick="startNewBuild()">새 조합</button><button type="button" class="primaryBuildButton" onclick="saveCharacterBuild()">저장</button><button type="button" onclick="loadCharacterBuild()">불러오기</button><button type="button" class="deleteBuildButton" onclick="deleteCharacterBuild()">삭제</button></div></div><div class="buildCategoryGrid">${groups}</div><p class="buildFootnote">조합 저장 데이터는 현재 사용 중인 브라우저에 저장됩니다. 다른 기기와 자동 동기화되지는 않습니다.</p>`;
+ root.innerHTML=`<div class="builderTop"><div><p class="eyebrow">MY CHARACTER BUILDER</p><h2>마이캐릭터 조합표</h2><p class="builderHint">보유 체크된 파츠만 선택할 수 있어요. 필수 9개 카테고리는 모두 채워야 저장할 수 있습니다.</p></div></div><div class="buildSaveRow"><label class="buildNameField"><span>조합 이름</span><input id="buildName" type="text" maxlength="40" placeholder="예: 미오 기본형" value="${esc(document.getElementById("buildName")?.value||"")}"></label><label class="buildLoadField"><span>저장된 조합</span><select id="savedBuildSelect"><option value="">저장된 조합 선택</option>${savedOptions}</select></label><div class="buildButtons"><button type="button" onclick="startNewBuild()">새 조합</button><button type="button" class="primaryBuildButton" onclick="saveCharacterBuild()">저장</button><button type="button" onclick="loadCharacterBuild()">불러오기</button><button type="button" class="deleteBuildButton" onclick="deleteCharacterBuild()">삭제</button></div></div><div class="buildCategoryGrid">${groups}</div><p class="buildFootnote">조합 저장 데이터는 현재 사용 중인 브라우저에 저장됩니다. 다른 기기와 자동 동기화되지는 않습니다.</p>`;
  const saved=document.getElementById("savedBuildSelect");if(saved)saved.value=selectedBuildId;
 }
 function setBuildPart(category,id){
@@ -557,7 +557,7 @@ function submitCode(){
  if(!apiReady()){codeState("아직 서버 주소가 연결되지 않았어요. Apps Script 웹 앱 URL을 설정한 뒤 사용할 수 있습니다.",true);return}
  codeState("코드를 확인하고 보유 데이터를 불러오는 중…");
  loadUserOwnership(code).then(data=>{
-   activeCode=code;activeUserName=String(data.name||"").trim();codeMode=true;applyOwnershipMap(data.owned||{});
+   activeCode=code;activeUserName=String(data.name||"").trim();codeMode=true;selectedBuildId="";draftBuildParts={};applyOwnershipMap(data.owned||{});
    const btn=document.getElementById("codeButton");
    if(btn) btn.textContent=activeUserName?`${activeUserName}님`:"CODE"; const logout=document.getElementById("logoutButton"); if(logout) logout.classList.toggle("hidden",!activeUserName);
    closeCodeModal();showToast(`${activeUserName?activeUserName+"님의 ":""}개인 보유 데이터가 불러와졌습니다.`);render();
@@ -575,7 +575,7 @@ function postOwnership(code,id,value){
 }
 function ensureSaveFrame(){if(document.getElementById("aipriSaveFrame"))return;const f=document.createElement("iframe");f.name="aipriSaveFrame";f.id="aipriSaveFrame";f.style.display="none";document.body.appendChild(f)}
 function logoutCode(){
- activeCode="";activeUserName="";codeMode=false;const btn=document.getElementById("codeButton");if(btn)btn.textContent="CODE";const logout=document.getElementById("logoutButton");if(logout)logout.classList.add("hidden");clearOwnership();showToast("개인 코드 연결을 종료했습니다. 현재 기기에서는 임시 보유 상태로 사용할 수 있어요.");render();
+ activeCode="";activeUserName="";codeMode=false;selectedBuildId="";draftBuildParts={};const btn=document.getElementById("codeButton");if(btn)btn.textContent="CODE";const logout=document.getElementById("logoutButton");if(logout)logout.classList.add("hidden");clearOwnership();showToast("개인 코드 연결을 종료했습니다. 현재 기기에서는 임시 보유 상태로 사용할 수 있어요.");render();
 }
 
 window.addEventListener("popstate",()=>{const r=routeSection(); if(r) setSection(r); else goHome();});
