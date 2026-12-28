@@ -37,6 +37,8 @@ function writeCharacterBuilds(){
 function renderCharacterBuilder(){
  const root=document.getElementById("characterBuilder");
  if(!root)return;
+ if(s.section!=="parts"){root.classList.add("hidden");return}
+ root.classList.remove("hidden");
  characterBuilds=readCharacterBuilds();
  const savedOptions=characterBuilds.map(b=>`<option value="${esc(b.id)}" ${b.id===selectedBuildId?"selected":""}>${esc(b.name||"이름 없는 조합")}</option>`).join("");
  const groups=[...REQUIRED_BUILD_CATS,...OPTIONAL_BUILD_CATS].map(category=>{
@@ -249,7 +251,7 @@ function normalizeSongCategory(value){
 }
 function items(){
  return [...s.data[s.section]].filter(i=>{
-   const itemCategory=s.section==="songs"?normalizeSongCategory(i.category):i.category;
+   const itemCategory=s.section==="songs"?normalizeSongCategory(i.category):normalizeCategory(i.category);
    const selectedCategory=s.section==="songs"?normalizeSongCategory(s.cat):s.cat;
    const categoryMatch =
      selectedCategory==="전체" ||
@@ -299,7 +301,7 @@ function ensureQuickSelectButton(){
  const b=document.createElement("button"); b.id="quickSelectButton"; b.className="quickSelectButton"; b.type="button"; b.textContent="» 빠른 선택 «"; b.onclick=toggleQuickSelect; b.title="파츠 이미지나 이름을 눌러 보유/미보유를 바로 전환합니다."; bar.appendChild(b);
 }
 
-function render(){let a=items(),g=document.getElementById("grid");g.innerHTML="";document.getElementById("count").textContent=a.length;document.getElementById("result").textContent=s.section==="parts"?`${s.cat==="전체"?"전체 파츠":s.cat} · ${a.length}개`:`${s.cat} · ${a.length}곡`;document.getElementById("sectionHeading").textContent=s.section==="parts"?(s.cat==="전체"?"전체 파츠":s.cat):(s.cat==="전체"?"전체 악곡":s.cat);document.getElementById("empty").classList.toggle("hidden",a.length>0);a.forEach(i=>{let c=document.createElement("article");c.className="card";const isOwned=s.section==="parts"&&getOwned(i);const imageSrc=imageUrlForItem(i)||placeholder(i);const displayCategory=s.section==="songs"?normalizeSongCategory(i.category):i.category;c.innerHTML=`<div class="cardImg ${isOwned?"owned-bg":"unowned-bg"}"><img src="${esc(imageSrc)}" alt="${esc(i.name)}" loading="lazy" decoding="async"></div><div class="cardBody"><div class="cardCat">${esc(displayCategory)}</div><div class="cardTitle">${esc(i.name)}</div><div class="statusRow">${status(i)}</div><div>${cleanTags(i.tags).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>${ownershipControl(i)}</div>`;const cardImg=c.querySelector(".cardImg img");if(cardImg&&imageSrc&&!imageSrc.startsWith("data:")){cardImg.addEventListener("error",()=>{if(cardImg.dataset.retried!=="1"){cardImg.dataset.retried="1";cardImg.src=imageSrc+(imageSrc.includes("?")?"&":"?")+"retry="+Date.now()}else{cardImg.src=placeholder(i)}},{once:false});}c.onclick=()=>{if(s.section==="parts"&&quickSelect) toggleOwned(i.id,!getOwned(i)); else openModal(i)};g.appendChild(c)});renderCharacterBuilder()}
+function render(){let a=items(),g=document.getElementById("grid");g.innerHTML="";document.getElementById("count").textContent=a.length;document.getElementById("result").textContent=s.section==="parts"?`${s.cat==="전체"?"전체 파츠":s.cat} · ${a.length}개`:`${s.cat} · ${a.length}곡`;document.getElementById("sectionHeading").textContent=s.section==="parts"?(s.cat==="전체"?"전체 파츠":s.cat):(s.cat==="전체"?"전체 악곡":s.cat);document.getElementById("empty").classList.toggle("hidden",a.length>0);a.forEach(i=>{let c=document.createElement("article");c.className="card";const isOwned=s.section==="parts"&&getOwned(i);const imageSrc=imageUrlForItem(i)||placeholder(i);const displayCategory=s.section==="songs"?normalizeSongCategory(i.category):normalizeCategory(i.category);c.innerHTML=`<div class="cardImg ${isOwned?"owned-bg":"unowned-bg"}"><img src="${esc(imageSrc)}" alt="${esc(i.name)}" loading="lazy" decoding="async"></div><div class="cardBody"><div class="cardCat">${esc(displayCategory)}</div><div class="cardTitle">${esc(i.name)}</div><div class="statusRow">${status(i)}</div><div>${cleanTags(i.tags).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>${ownershipControl(i)}</div>`;const cardImg=c.querySelector(".cardImg img");if(cardImg&&imageSrc&&!imageSrc.startsWith("data:")){cardImg.addEventListener("error",()=>{if(cardImg.dataset.retried!=="1"){cardImg.dataset.retried="1";cardImg.src=imageSrc+(imageSrc.includes("?")?"&":"?")+"retry="+Date.now()}else{cardImg.src=placeholder(i)}},{once:false});}c.onclick=()=>{if(s.section==="parts"&&quickSelect) toggleOwned(i.id,!getOwned(i)); else openModal(i)};g.appendChild(c)});renderCharacterBuilder()}
 function openModal(i){
  const gallery=document.getElementById("modalGallery");
  if(s.section==="parts"){
@@ -313,7 +315,7 @@ function openModal(i){
  }else{
    gallery.innerHTML=`<div class="modalImagePane single"><div class="modalImageLabel">악곡 이미지</div><img src="${esc(imageUrlForItem(i)||placeholder(i))}" alt="${esc(i.name)}"></div>`;
  }
- document.getElementById("modalCat").textContent=s.section==="songs"?normalizeSongCategory(i.category):i.category;
+ document.getElementById("modalCat").textContent=s.section==="songs"?normalizeSongCategory(i.category):normalizeCategory(i.category);
  document.getElementById("modalTitle").textContent=i.name;
  document.getElementById("modalDesc").textContent=i.description||"";
  document.getElementById("modalStatus").innerHTML=status(i);
