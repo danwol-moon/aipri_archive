@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7eff8">
 <title>아이프리 아카이브 | 파츠표 만들기</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="topbar">
@@ -21,14 +21,7 @@
   <section class="workspace">
     <div class="section-heading"><div><span class="step">01</span><h2>파츠표 생성/수정</h2></div><p>이미지 칸을 눌러 파츠를 선택하거나 변경하세요.</p></div>
     <div class="table-title-row"><label for="tableName">표 이름</label><input id="tableName" type="text" maxlength="60" placeholder="예: 미오 기본형"></div>
-    <div class="table-wrap" id="tableCapture">
-      <table id="combinationTable" class="combination-table" aria-label="파츠 조합표"></table>
-    </div>
-    <div id="partPickerPanel" class="part-picker-panel" hidden>
-      <div class="picker-heading"><div><span class="step">✦</span><h3 id="pickerTitle">파츠 선택</h3></div><button id="closePicker" class="icon-button" type="button" aria-label="선택창 닫기">×</button></div>
-      <p class="picker-description">일본어 이미지와 파츠 이름을 확인하고 선택하세요.</p>
-      <div id="partPicker" class="part-picker"><p class="loading">파츠 데이터를 불러오는 중이에요…</p></div>
-    </div>
+    <div class="table-wrap" id="tableCapture"><table id="combinationTable" class="combination-table" aria-label="파츠 조합표"></table></div>
     <div class="table-actions">
       <button id="clearButton" class="secondary" type="button">전체 선택 해제</button>
       <span id="selectionCount">0 / 13 선택</span>
@@ -43,8 +36,15 @@
   </section>
   <p id="notice" class="notice" role="status"></p>
 </main>
+<div id="partPickerModal" class="picker-backdrop" hidden>
+  <section class="picker-dialog" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="picker-heading"><div><span class="step">✦</span><h2 id="pickerTitle">파츠 선택</h2></div><button id="closePicker" class="icon-button" type="button" aria-label="선택창 닫기">×</button></div>
+    <p class="picker-description">일본어 이미지와 파츠 이름을 확인하고 선택하세요.</p>
+    <div id="partPicker" class="part-picker"><p class="loading">파츠 데이터를 불러오는 중이에요…</p></div>
+  </section>
+</div>
 <footer>아이프리 아카이브 비공식 테스트 페이지 · 일본어 이미지 전용</footer>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="combination.js?v=3"></script>
+<script src="combination.js?v=4"></script>
 </body>
 </html>
