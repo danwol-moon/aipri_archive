@@ -20,3 +20,23 @@ main{max-width:1400px;margin:auto;padding:34px 5vw 45px}.eyebrow{font-size:10px;
 @media(max-width:760px){.songCategoryBar{display:flex}.songCategoryBar.hidden{display:none!important}.topActions{margin-left:8px}.topbar nav{margin-left:auto}.topbar{justify-content:flex-start}.brand{margin-right:8px}.brandLogo{width:36px;height:36px}.topbar nav button{padding:7px 8px}.codeButton{padding:8px 10px}.logoutButton{padding:7px 8px}.grid img{content-visibility:auto}}
 
 @media(max-width:760px){body[data-section="songs"] .songCategoryBar{display:grid!important;grid-template-columns:repeat(4,1fr);visibility:visible!important;opacity:1!important}body[data-section="parts"] .songCategoryBar{display:none!important}.songMobileCat{min-height:40px;font-size:12px}}
+
+/* My character combination builder */
+.characterBuilder{margin:22px 0 8px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 28px #2b223508}
+.builderTop h2{font-size:23px;margin:5px 0 6px}.builderHint{font-size:12px;color:#777;line-height:1.6;margin:0}
+.buildSaveRow{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(180px,1fr) auto;gap:10px;align-items:end;margin:18px 0}
+.buildNameField,.buildLoadField,.buildPartField{display:flex;flex-direction:column;gap:6px;min-width:0}
+.buildNameField>span,.buildLoadField>span,.buildPartField>span{font-size:11px;font-weight:700;color:#696671}
+.buildNameField input,.buildLoadField select,.buildPartField select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 10px;color:#45434b;font-size:12px;min-width:0}
+.buildButtons{display:flex;flex-wrap:wrap;gap:6px}
+.buildButtons button{height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#666;font-size:11px;white-space:nowrap}
+.buildButtons .primaryBuildButton{background:#292831;border-color:#292831;color:#fff}
+.buildButtons .deleteBuildButton{color:#c35b80}
+.buildCategoryGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.buildPartField{padding:11px;border:1px solid #efedf1;border-radius:12px;background:#fcfbfd}
+.buildPartField>span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.requiredMark{font-size:9px;color:#c45582}.buildPartField>span small{font-size:9px;color:#999;font-weight:500}
+.buildAvailable{font-size:9px;color:#999}
+.buildFootnote{font-size:10px;color:#999;margin:14px 0 0}
+@media(max-width:900px){.buildSaveRow{grid-template-columns:1fr 1fr}.buildButtons{grid-column:1/-1}.buildCategoryGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.characterBuilder{padding:16px;margin:16px 0 8px;border-radius:17px}.builderTop h2{font-size:19px}.buildSaveRow{grid-template-columns:1fr;gap:9px}.buildButtons{grid-column:auto}.buildButtons button{flex:1;padding:0 8px}.buildCategoryGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.buildPartField{padding:9px}.buildPartField select{font-size:11px}}
