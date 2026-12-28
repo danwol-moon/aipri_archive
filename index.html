@@ -15,7 +15,7 @@
 <button class="choice songsChoice" onclick="setSection('songs')"><i>♫</i><small>MUSIC</small><strong>악곡</strong><span>1인곡 · 2인곡 · 3인곡 · 4인곡</span><b>→</b></button></div></section>
 
 <section id="archive" class="hidden"><div class="hero"><div><p class="eyebrow" id="heroEyebrow"></p><h1 id="heroTitle"></h1><p id="heroText"></p></div><div class="count"><b id="count">0</b><small>ITEMS</small></div></div>
-<div class="layout"><aside id="filters"><div class="filterHead"><b>FILTER</b><button onclick="resetFilters()">초기화</button></div>
+<section id="characterBuilder" class="characterBuilder"></section>\n<div class="layout"><aside id="filters"><div class="filterHead"><b>FILTER</b><button onclick="resetFilters()">초기화</button></div>
 <label class="search">⌕<input id="search" placeholder="이름이나 태그 검색"></label>
 <div id="partFilters">
 <div class="filterSectionHead" id="partCategoryToggle" role="button" tabindex="0" aria-expanded="true" onclick="togglePartCategories()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePartCategories()}"><p>PART CATEGORY</p><span id="categoryArrow">⌃</span></div>
@@ -45,4 +45,4 @@
 <div id="codeModal" class="modal hidden" onclick="closeCodeModal()"><div class="codeCard" onclick="event.stopPropagation()"><button class="codeClose" onclick="closeCodeModal()">×</button><p class="eyebrow">PERSONAL COLLECTION</p><h2>CODE</h2><p class="codeHint">개인 코드를 입력하면 해당 코드의 보유 파츠를 불러오고, 변경 사항을 저장할 수 있어요.</p><label class="codeInputWrap"><span>개인 코드</span><input id="codeInput" type="text" autocomplete="off" placeholder="" onkeydown="if(event.key==='Enter')submitCode()"></label><div class="codeActions"><button class="codeCancel" onclick="closeCodeModal()">취소</button><button class="codeSubmit" onclick="submitCode()">확인</button></div><div id="codeState" class="codeState"></div></div></div>
 
 <div id="modal" class="modal hidden" onclick="closeModal()"><div class="modalCard" onclick="event.stopPropagation()"><button onclick="closeModal()">×</button><div id="modalGallery" class="modalGallery"></div><div class="modalInfo"><small id="modalCat"></small><h2 id="modalTitle"></h2><p id="modalDesc"></p><div id="modalStatus"></div><div id="modalTags"></div><div id="modalActions"></div></div></div></div>
-<script src="script.js?v=20261005-14"></script></body></html>
+<script src="script.js?v=20261228-1"></script></body></html>
